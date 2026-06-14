@@ -8,12 +8,10 @@
 </head>
 <body>
 
-<div class="background-glow"></div>
-
 <header class="topbar">
     <div>
         <h1>Watermark Studio</h1>
-        <p>Genera versiones con y sin marca de agua para imágenes y vídeos.</p>
+        <p>Añade, oculta o sustituye marcas de agua en imágenes y vídeos propios.</p>
     </div>
 
     <span class="badge">Imágenes · Vídeos</span>
@@ -30,22 +28,22 @@
         <label class="upload-box">
             <input type="file" id="mediaInput" accept="image/*,video/*">
             <div>
-                <strong>Imagen o vídeo original</strong>
-                <p>Este archivo se usará como base limpia.</p>
+                <strong>Imagen o vídeo</strong>
+                <p>Puede ser limpio o tener una marca ya incrustada.</p>
             </div>
         </label>
 
         <label class="upload-box">
             <input type="file" id="watermarkInput" accept="image/*">
             <div>
-                <strong>Marca de agua</strong>
+                <strong>Nueva marca de agua</strong>
                 <p>Recomendado: PNG transparente.</p>
             </div>
         </label>
 
         <div class="section-title">
             <span>02</span>
-            <h2>Ajustes</h2>
+            <h2>Nueva marca</h2>
         </div>
 
         <div class="control">
@@ -84,19 +82,75 @@
         </div>
 
         <div class="actions">
-            <button id="showWatermarkBtn" class="btn primary">Poner marca</button>
-            <button id="hideWatermarkBtn" class="btn secondary">Quitar marca</button>
+            <button id="showWatermarkBtn" class="btn primary">Poner nueva marca</button>
+            <button id="hideWatermarkBtn" class="btn secondary">Ocultar nueva marca</button>
             <button id="playPauseBtn" class="btn secondary">Reproducir vídeo</button>
         </div>
 
         <div class="section-title">
             <span>03</span>
+            <h2>Marca incrustada</h2>
+        </div>
+
+        <p class="helper-text">
+            Selecciona la zona donde ya existe una marca de agua para ocultarla o modificarla.
+        </p>
+
+        <div class="control">
+            <label for="embeddedModeInput">Modo de ocultación</label>
+            <select id="embeddedModeInput">
+                <option value="none">No ocultar marca incrustada</option>
+                <option value="blur">Difuminar zona</option>
+                <option value="pixelate">Pixelar zona</option>
+                <option value="fill">Relleno aproximado</option>
+            </select>
+        </div>
+
+        <div class="control">
+            <div class="control-header">
+                <label for="repairXInput">Posición X</label>
+                <span id="repairXValue">70%</span>
+            </div>
+            <input type="range" id="repairXInput" min="0" max="100" step="1" value="70">
+        </div>
+
+        <div class="control">
+            <div class="control-header">
+                <label for="repairYInput">Posición Y</label>
+                <span id="repairYValue">80%</span>
+            </div>
+            <input type="range" id="repairYInput" min="0" max="100" step="1" value="80">
+        </div>
+
+        <div class="control">
+            <div class="control-header">
+                <label for="repairWInput">Ancho</label>
+                <span id="repairWValue">25%</span>
+            </div>
+            <input type="range" id="repairWInput" min="1" max="100" step="1" value="25">
+        </div>
+
+        <div class="control">
+            <div class="control-header">
+                <label for="repairHInput">Alto</label>
+                <span id="repairHValue">10%</span>
+            </div>
+            <input type="range" id="repairHInput" min="1" max="100" step="1" value="10">
+        </div>
+
+        <div class="actions">
+            <button id="toggleRepairBoxBtn" class="btn ghost">Ver zona seleccionada</button>
+            <button id="resetRepairBtn" class="btn ghost">Resetear zona</button>
+        </div>
+
+        <div class="section-title">
+            <span>04</span>
             <h2>Descargas</h2>
         </div>
 
         <div class="actions">
-            <button id="downloadCleanBtn" class="btn ghost">Descargar sin marca</button>
-            <button id="downloadWatermarkedBtn" class="btn success">Descargar con marca</button>
+            <button id="downloadCleanBtn" class="btn ghost">Descargar reparado</button>
+            <button id="downloadWatermarkedBtn" class="btn success">Descargar con nueva marca</button>
         </div>
 
         <div class="progress-area">

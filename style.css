@@ -7,19 +7,26 @@
     --surface: #ffffff;
     --surface-soft: #f8fafc;
     --surface-dark: #0f172a;
+
     --border: #dbe3ef;
     --border-strong: #cbd5e1;
+
     --text: #0f172a;
     --muted: #64748b;
-    --muted-dark: #94a3b8;
+    --muted-light: #94a3b8;
+
     --primary: #2563eb;
     --primary-dark: #1d4ed8;
     --primary-soft: #eff6ff;
+
     --success: #16a34a;
     --success-dark: #15803d;
-    --danger: #dc2626;
+
+    --warning: #f59e0b;
+
     --shadow-sm: 0 8px 24px rgba(15, 23, 42, 0.08);
     --shadow-md: 0 18px 45px rgba(15, 23, 42, 0.13);
+
     --radius-lg: 24px;
     --radius-md: 16px;
     --radius-sm: 12px;
@@ -35,18 +42,16 @@ body {
     font-family: Arial, Helvetica, sans-serif;
     color: var(--text);
     background:
-        linear-gradient(180deg, rgba(37, 99, 235, 0.08), transparent 260px),
-        radial-gradient(circle at top right, rgba(37, 99, 235, 0.12), transparent 340px),
+        linear-gradient(180deg, rgba(37, 99, 235, 0.08), transparent 280px),
+        radial-gradient(circle at top right, rgba(37, 99, 235, 0.12), transparent 360px),
         var(--bg);
     overflow-x: hidden;
 }
 
-.background-glow {
-    display: none;
-}
+/* HEADER */
 
 .topbar {
-    width: min(1220px, calc(100% - 32px));
+    width: min(1240px, calc(100% - 32px));
     margin: 28px auto 18px;
     padding: 24px 28px;
     background: var(--surface);
@@ -69,7 +74,7 @@ body {
 
 .topbar p {
     margin: 9px 0 0;
-    max-width: 640px;
+    max-width: 680px;
     color: var(--muted);
     font-size: 15px;
     line-height: 1.5;
@@ -92,11 +97,13 @@ body {
     letter-spacing: 0.02em;
 }
 
+/* LAYOUT */
+
 .layout {
-    width: min(1220px, calc(100% - 32px));
+    width: min(1240px, calc(100% - 32px));
     margin: 0 auto 36px;
     display: grid;
-    grid-template-columns: 360px minmax(0, 1fr);
+    grid-template-columns: 370px minmax(0, 1fr);
     gap: 18px;
     align-items: start;
 }
@@ -113,7 +120,28 @@ body {
     padding: 20px;
     position: sticky;
     top: 18px;
+    max-height: calc(100vh - 36px);
+    overflow-y: auto;
 }
+
+.panel::-webkit-scrollbar {
+    width: 8px;
+}
+
+.panel::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.panel::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 999px;
+}
+
+.panel::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+
+/* TITLES */
 
 .section-title {
     display: flex;
@@ -144,6 +172,15 @@ body {
     font-weight: 900;
     color: var(--text);
 }
+
+.helper-text {
+    margin: -4px 0 14px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+/* UPLOAD BOXES */
 
 .upload-box {
     display: block;
@@ -196,6 +233,8 @@ body {
     line-height: 1.35;
 }
 
+/* CONTROLS */
+
 .control {
     margin-bottom: 14px;
 }
@@ -245,6 +284,8 @@ select:focus {
     border-color: #93c5fd;
     box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
 }
+
+/* BUTTONS */
 
 .actions {
     display: grid;
@@ -318,6 +359,8 @@ select:focus {
     background: var(--success-dark);
 }
 
+/* PROGRESS */
+
 .progress-area {
     margin-top: 6px;
     padding: 13px;
@@ -351,6 +394,8 @@ select:focus {
     border-radius: 999px;
     transition: width 0.22s ease;
 }
+
+/* PREVIEW */
 
 .preview-card {
     padding: 20px;
@@ -417,7 +462,7 @@ canvas {
     align-items: center;
     justify-content: center;
     text-align: center;
-    color: var(--muted-dark);
+    color: var(--muted-light);
     border: 1px dashed rgba(148, 163, 184, 0.35);
     border-radius: 16px;
     background: rgba(15, 23, 42, 0.35);
@@ -434,7 +479,7 @@ canvas {
 .empty-state p {
     margin: 0;
     max-width: 260px;
-    color: var(--muted-dark);
+    color: var(--muted-light);
     font-size: 14px;
     line-height: 1.45;
 }
@@ -443,6 +488,8 @@ canvas {
     display: none;
 }
 
+/* RESPONSIVE */
+
 @media (max-width: 1050px) {
     .layout {
         grid-template-columns: 1fr;
@@ -450,6 +497,8 @@ canvas {
 
     .panel {
         position: static;
+        max-height: none;
+        overflow: visible;
     }
 
     .preview-card {
@@ -464,7 +513,7 @@ canvas {
 @media (max-width: 640px) {
     .topbar,
     .layout {
-        width: min(100% - 20px, 1220px);
+        width: min(100% - 20px, 1240px);
     }
 
     .topbar {

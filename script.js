@@ -6,13 +6,26 @@ const sizeInput = document.getElementById("sizeInput");
 const marginInput = document.getElementById("marginInput");
 const positionInput = document.getElementById("positionInput");
 
+const embeddedModeInput = document.getElementById("embeddedModeInput");
+const repairXInput = document.getElementById("repairXInput");
+const repairYInput = document.getElementById("repairYInput");
+const repairWInput = document.getElementById("repairWInput");
+const repairHInput = document.getElementById("repairHInput");
+
 const opacityValue = document.getElementById("opacityValue");
 const sizeValue = document.getElementById("sizeValue");
 const marginValue = document.getElementById("marginValue");
 
+const repairXValue = document.getElementById("repairXValue");
+const repairYValue = document.getElementById("repairYValue");
+const repairWValue = document.getElementById("repairWValue");
+const repairHValue = document.getElementById("repairHValue");
+
 const showWatermarkBtn = document.getElementById("showWatermarkBtn");
 const hideWatermarkBtn = document.getElementById("hideWatermarkBtn");
 const playPauseBtn = document.getElementById("playPauseBtn");
+const toggleRepairBoxBtn = document.getElementById("toggleRepairBoxBtn");
+const resetRepairBtn = document.getElementById("resetRepairBtn");
 const downloadCleanBtn = document.getElementById("downloadCleanBtn");
 const downloadWatermarkedBtn = document.getElementById("downloadWatermarkedBtn");
 
@@ -29,12 +42,16 @@ const ctx = canvas.getContext("2d");
 
 const videoElement = document.getElementById("videoElement");
 
+const repairCanvas = document.createElement("canvas");
+const repairCtx = repairCanvas.getContext("2d");
+
 let originalFile = null;
 let originalImage = null;
 let watermarkImage = null;
 let mediaType = null;
 let mediaObjectUrl = null;
 let watermarkVisible = true;
+let repairBoxVisible = true;
 let isExporting = false;
 let previewAnimationId = null;
 
@@ -48,6 +65,16 @@ sizeInput.addEventListener("input", updateControls);
 marginInput.addEventListener("input", updateControls);
 positionInput.addEventListener("change", redrawPreview);
 
+embeddedModeInput.addEventListener("change", function () {
+    repairBoxVisible = embeddedModeInput.value !== "none";
+    redrawPreview();
+});
+
+repairXInput.addEventListener("input", updateControls);
+repairYInput.addEventListener("input", updateControls);
+repairWInput.addEventListener("input", updateControls);
+repairHInput.addEventListener("input", updateControls);
+
 showWatermarkBtn.addEventListener("click", function () {
     watermarkVisible = true;
     redrawPreview();
@@ -56,6 +83,19 @@ showWatermarkBtn.addEventListener("click", function () {
 hideWatermarkBtn.addEventListener("click", function () {
     watermarkVisible = false;
     redrawPreview();
+});
+
+toggleRepairBoxBtn.addEventListener("click", function () {
+    repairBoxVisible = !repairBoxVisible;
+    redrawPreview();
+});
+
+resetRepairBtn.addEventListener("click", function () {
+    repairXInput.value = 70;
+    repairYInput.value = 80;
+    repairWInput.value = 25;
+    repairHInput.value = 10;
+    updateControls();
 });
 
 playPauseBtn.addEventListener("click", toggleVideoPlayback);
@@ -105,7 +145,7 @@ function loadImageFile(file) {
             watermarkVisible = true;
 
             enableButtons();
-            drawFrame(watermarkVisible);
+            drawFrame(watermarkVisible, true);
             setStatus("Imagen cargada.");
         };
 
@@ -132,7 +172,7 @@ function loadVideoFile(file) {
         watermarkVisible = true;
 
         enableButtons();
-        drawFrame(watermarkVisible);
+        drawFrame(watermarkVisible, true);
         setStatus("Vídeo cargado.");
     };
 
@@ -164,7 +204,7 @@ function handleWatermarkUpload() {
         watermarkImage.onload = function () {
             watermarkVisible = true;
             redrawPreview();
-            setStatus("Marca de agua cargada.");
+            setStatus("Nueva marca cargada.");
         };
 
         watermarkImage.src = event.target.result;
@@ -178,15 +218,20 @@ function updateControls() {
     sizeValue.textContent = `${sizeInput.value}%`;
     marginValue.textContent = `${marginInput.value}%`;
 
+    repairXValue.textContent = `${repairXInput.value}%`;
+    repairYValue.textContent = `${repairYInput.value}%`;
+    repairWValue.textContent = `${repairWInput.value}%`;
+    repairHValue.textContent = `${repairHInput.value}%`;
+
     redrawPreview();
 }
 
 function redrawPreview() {
     if (!mediaType) return;
-    drawFrame(watermarkVisible);
+    drawFrame(watermarkVisible, true);
 }
 
-function drawFrame(showWatermark) {
+function drawFrame(showWatermark, showRepairBox) {
     if (!mediaType) return;
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -199,8 +244,16 @@ function drawFrame(showWatermark) {
         ctx.drawImage(videoElement, 0, 0, canvas.width, canvas.height);
     }
 
+    if (embeddedModeInput.value !== "none") {
+        applyEmbeddedWatermarkRemoval();
+    }
+
     if (showWatermark && watermarkImage) {
         drawWatermark();
+    }
+
+    if (showRepairBox && repairBoxVisible && embeddedModeInput.value !== "none") {
+        drawRepairBox();
     }
 }
 
@@ -247,6 +300,168 @@ function drawWatermark() {
     ctx.restore();
 }
 
+function applyEmbeddedWatermarkRemoval() {
+    const rect = getRepairRect();
+    const mode = embeddedModeInput.value;
+
+    if (mode === "blur") {
+        blurArea(rect);
+    }
+
+    if (mode === "pixelate") {
+        pixelateArea(rect);
+    }
+
+    if (mode === "fill") {
+        fillAreaWithAverageColor(rect);
+    }
+}
+
+function getRepairRect() {
+    const xPercent = parseInt(repairXInput.value) / 100;
+    const yPercent = parseInt(repairYInput.value) / 100;
+    const wPercent = parseInt(repairWInput.value) / 100;
+    const hPercent = parseInt(repairHInput.value) / 100;
+
+    let x = Math.round(canvas.width * xPercent);
+    let y = Math.round(canvas.height * yPercent);
+    let w = Math.round(canvas.width * wPercent);
+    let h = Math.round(canvas.height * hPercent);
+
+    if (x + w > canvas.width) {
+        x = canvas.width - w;
+    }
+
+    if (y + h > canvas.height) {
+        y = canvas.height - h;
+    }
+
+    x = Math.max(0, x);
+    y = Math.max(0, y);
+    w = Math.max(1, Math.min(w, canvas.width));
+    h = Math.max(1, Math.min(h, canvas.height));
+
+    return { x, y, w, h };
+}
+
+function blurArea(rect) {
+    repairCanvas.width = rect.w;
+    repairCanvas.height = rect.h;
+
+    repairCtx.clearRect(0, 0, rect.w, rect.h);
+    repairCtx.drawImage(canvas, rect.x, rect.y, rect.w, rect.h, 0, 0, rect.w, rect.h);
+
+    ctx.save();
+    ctx.filter = "blur(18px)";
+    ctx.drawImage(repairCanvas, 0, 0, rect.w, rect.h, rect.x, rect.y, rect.w, rect.h);
+    ctx.restore();
+
+    ctx.save();
+    ctx.globalAlpha = 0.22;
+    ctx.fillStyle = getAverageBorderColor(rect);
+    ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
+    ctx.restore();
+}
+
+function pixelateArea(rect) {
+    const pixelSize = 14;
+    const smallW = Math.max(1, Math.floor(rect.w / pixelSize));
+    const smallH = Math.max(1, Math.floor(rect.h / pixelSize));
+
+    repairCanvas.width = smallW;
+    repairCanvas.height = smallH;
+
+    repairCtx.imageSmoothingEnabled = true;
+    repairCtx.clearRect(0, 0, smallW, smallH);
+    repairCtx.drawImage(canvas, rect.x, rect.y, rect.w, rect.h, 0, 0, smallW, smallH);
+
+    ctx.save();
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(repairCanvas, 0, 0, smallW, smallH, rect.x, rect.y, rect.w, rect.h);
+    ctx.restore();
+}
+
+function fillAreaWithAverageColor(rect) {
+    const color = getAverageBorderColor(rect);
+
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
+    ctx.restore();
+}
+
+function getAverageBorderColor(rect) {
+    const sampleSize = 8;
+
+    const sx = Math.max(0, rect.x - sampleSize);
+    const sy = Math.max(0, rect.y - sampleSize);
+    const sw = Math.min(canvas.width - sx, rect.w + sampleSize * 2);
+    const sh = Math.min(canvas.height - sy, rect.h + sampleSize * 2);
+
+    let imageData;
+
+    try {
+        imageData = ctx.getImageData(sx, sy, sw, sh);
+    } catch (error) {
+        return "rgba(15, 23, 42, 0.85)";
+    }
+
+    const data = imageData.data;
+
+    let r = 0;
+    let g = 0;
+    let b = 0;
+    let count = 0;
+
+    for (let y = 0; y < sh; y += 2) {
+        for (let x = 0; x < sw; x += 2) {
+            const absoluteX = sx + x;
+            const absoluteY = sy + y;
+
+            const insideRepairArea =
+                absoluteX >= rect.x &&
+                absoluteX <= rect.x + rect.w &&
+                absoluteY >= rect.y &&
+                absoluteY <= rect.y + rect.h;
+
+            if (insideRepairArea) {
+                continue;
+            }
+
+            const index = (y * sw + x) * 4;
+
+            r += data[index];
+            g += data[index + 1];
+            b += data[index + 2];
+            count++;
+        }
+    }
+
+    if (count === 0) {
+        return "rgba(15, 23, 42, 0.85)";
+    }
+
+    r = Math.round(r / count);
+    g = Math.round(g / count);
+    b = Math.round(b / count);
+
+    return `rgb(${r}, ${g}, ${b})`;
+}
+
+function drawRepairBox() {
+    const rect = getRepairRect();
+
+    ctx.save();
+    ctx.strokeStyle = "rgba(37, 99, 235, 0.95)";
+    ctx.lineWidth = Math.max(3, canvas.width * 0.003);
+    ctx.setLineDash([16, 10]);
+    ctx.strokeRect(rect.x, rect.y, rect.w, rect.h);
+
+    ctx.fillStyle = "rgba(37, 99, 235, 0.12)";
+    ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
+    ctx.restore();
+}
+
 function toggleVideoPlayback() {
     if (mediaType !== "video") return;
 
@@ -263,7 +478,7 @@ function startPreviewLoop() {
     function loop() {
         if (mediaType !== "video") return;
 
-        drawFrame(watermarkVisible);
+        drawFrame(watermarkVisible, true);
 
         if (!videoElement.paused && !videoElement.ended) {
             previewAnimationId = requestAnimationFrame(loop);
@@ -277,35 +492,31 @@ function downloadCleanFile() {
     if (!originalFile) return;
 
     if (mediaType === "image") {
-        drawFrame(false);
-        downloadCanvas("imagen-sin-marca.png", "image/png");
-        drawFrame(watermarkVisible);
+        drawFrame(false, false);
+        downloadCanvas("imagen-reparada.png", "image/png");
+        drawFrame(watermarkVisible, true);
+        setStatus("Imagen reparada descargada.");
         return;
     }
 
     if (mediaType === "video") {
-        const extension = getFileExtension(originalFile.name) || "mp4";
-        downloadBlob(originalFile, `video-sin-marca.${extension}`);
+        exportVideo(false);
     }
 }
 
 async function downloadWatermarkedFile() {
     if (!originalFile) return;
 
-    if (!watermarkImage) {
-        setStatus("Sube una marca de agua antes de exportar.");
-        return;
-    }
-
     if (mediaType === "image") {
-        drawFrame(true);
-        downloadCanvas("imagen-con-marca.png", "image/png");
-        setStatus("Imagen con marca descargada.");
+        drawFrame(true, false);
+        downloadCanvas("imagen-con-nueva-marca.png", "image/png");
+        drawFrame(watermarkVisible, true);
+        setStatus("Imagen con nueva marca descargada.");
         return;
     }
 
     if (mediaType === "video") {
-        await exportWatermarkedVideo();
+        await exportVideo(true);
     }
 }
 
@@ -315,7 +526,7 @@ function downloadCanvas(fileName, mimeType) {
     }, mimeType, 1);
 }
 
-async function exportWatermarkedVideo() {
+async function exportVideo(includeNewWatermark) {
     if (isExporting) return;
 
     if (!window.MediaRecorder) {
@@ -379,8 +590,9 @@ async function exportWatermarkedVideo() {
     recorder.onstop = function () {
         const blob = new Blob(chunks, { type: mimeType });
         const extension = mimeType.includes("mp4") ? "mp4" : "webm";
+        const name = includeNewWatermark ? `video-con-nueva-marca.${extension}` : `video-reparado.${extension}`;
 
-        downloadBlob(blob, `video-con-marca.${extension}`);
+        downloadBlob(blob, name);
 
         isExporting = false;
         setExportButtonsDisabled(false);
@@ -396,7 +608,7 @@ async function exportWatermarkedVideo() {
     function renderExportFrame() {
         if (!isExporting) return;
 
-        drawFrame(true);
+        drawFrame(includeNewWatermark, false);
         updateVideoProgress();
 
         if (videoElement.ended) {
@@ -465,14 +677,22 @@ function downloadBlob(blob, fileName) {
 function enableButtons() {
     showWatermarkBtn.disabled = false;
     hideWatermarkBtn.disabled = false;
+    toggleRepairBoxBtn.disabled = false;
+    resetRepairBtn.disabled = false;
     downloadCleanBtn.disabled = false;
     downloadWatermarkedBtn.disabled = false;
+
+    if (mediaType === "video") {
+        playPauseBtn.disabled = false;
+    }
 }
 
 function disableButtons() {
     showWatermarkBtn.disabled = true;
     hideWatermarkBtn.disabled = true;
     playPauseBtn.disabled = true;
+    toggleRepairBoxBtn.disabled = true;
+    resetRepairBtn.disabled = true;
     downloadCleanBtn.disabled = true;
     downloadWatermarkedBtn.disabled = true;
 }
@@ -480,8 +700,11 @@ function disableButtons() {
 function setExportButtonsDisabled(disabled) {
     mediaInput.disabled = disabled;
     watermarkInput.disabled = disabled;
+    embeddedModeInput.disabled = disabled;
     showWatermarkBtn.disabled = disabled;
     hideWatermarkBtn.disabled = disabled;
+    toggleRepairBoxBtn.disabled = disabled;
+    resetRepairBtn.disabled = disabled;
     playPauseBtn.disabled = disabled || mediaType !== "video";
     downloadCleanBtn.disabled = disabled;
     downloadWatermarkedBtn.disabled = disabled;
@@ -509,9 +732,4 @@ function formatBytes(bytes) {
     const value = bytes / Math.pow(1024, index);
 
     return `${value.toFixed(1)} ${units[index]}`;
-}
-
-function getFileExtension(fileName) {
-    const parts = fileName.split(".");
-    return parts.length > 1 ? parts.pop() : "";
 }
