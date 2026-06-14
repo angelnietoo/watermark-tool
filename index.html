@@ -2,39 +2,78 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>Watermark Tool</title>
+    <title>Watermark Studio</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<div class="container">
-    <h1>Watermark Tool</h1>
-    <p>Sube una imagen, añade tu marca de agua y descarga la versión con o sin marca.</p>
+<div class="background-glow"></div>
 
-    <div class="panel">
-        <label>
-            Imagen original:
-            <input type="file" id="imageInput" accept="image/*">
+<header class="topbar">
+    <div>
+        <h1>Watermark Studio</h1>
+        <p>Genera versiones con y sin marca de agua para imágenes y vídeos.</p>
+    </div>
+
+    <span class="badge">Imágenes · Vídeos</span>
+</header>
+
+<main class="layout">
+
+    <section class="panel">
+        <div class="section-title">
+            <span>01</span>
+            <h2>Subir archivos</h2>
+        </div>
+
+        <label class="upload-box">
+            <input type="file" id="mediaInput" accept="image/*,video/*">
+            <div>
+                <strong>Imagen o vídeo original</strong>
+                <p>Este archivo se usará como base limpia.</p>
+            </div>
         </label>
 
-        <label>
-            Marca de agua:
+        <label class="upload-box">
             <input type="file" id="watermarkInput" accept="image/*">
+            <div>
+                <strong>Marca de agua</strong>
+                <p>Recomendado: PNG transparente.</p>
+            </div>
         </label>
 
-        <label>
-            Opacidad:
-            <input type="range" id="opacityInput" min="0.1" max="1" step="0.1" value="0.5">
-        </label>
+        <div class="section-title">
+            <span>02</span>
+            <h2>Ajustes</h2>
+        </div>
 
-        <label>
-            Tamaño:
-            <input type="range" id="sizeInput" min="50" max="500" step="10" value="180">
-        </label>
+        <div class="control">
+            <div class="control-header">
+                <label for="opacityInput">Opacidad</label>
+                <span id="opacityValue">50%</span>
+            </div>
+            <input type="range" id="opacityInput" min="0.1" max="1" step="0.05" value="0.5">
+        </div>
 
-        <label>
-            Posición:
+        <div class="control">
+            <div class="control-header">
+                <label for="sizeInput">Tamaño</label>
+                <span id="sizeValue">18%</span>
+            </div>
+            <input type="range" id="sizeInput" min="5" max="60" step="1" value="18">
+        </div>
+
+        <div class="control">
+            <div class="control-header">
+                <label for="marginInput">Margen</label>
+                <span id="marginValue">4%</span>
+            </div>
+            <input type="range" id="marginInput" min="0" max="15" step="1" value="4">
+        </div>
+
+        <div class="control">
+            <label for="positionInput">Posición</label>
             <select id="positionInput">
                 <option value="bottom-right">Abajo derecha</option>
                 <option value="bottom-left">Abajo izquierda</option>
@@ -42,20 +81,56 @@
                 <option value="top-left">Arriba izquierda</option>
                 <option value="center">Centro</option>
             </select>
-        </label>
-
-        <div class="buttons">
-            <button id="showWatermarkBtn">Poner marca</button>
-            <button id="removeWatermarkBtn">Quitar marca</button>
-            <button id="downloadWithBtn">Descargar con marca</button>
-            <button id="downloadWithoutBtn">Descargar sin marca</button>
         </div>
-    </div>
 
-    <div class="canvas-wrapper">
-        <canvas id="canvas"></canvas>
-    </div>
-</div>
+        <div class="actions">
+            <button id="showWatermarkBtn" class="btn primary">Poner marca</button>
+            <button id="hideWatermarkBtn" class="btn secondary">Quitar marca</button>
+            <button id="playPauseBtn" class="btn secondary">Reproducir vídeo</button>
+        </div>
+
+        <div class="section-title">
+            <span>03</span>
+            <h2>Descargas</h2>
+        </div>
+
+        <div class="actions">
+            <button id="downloadCleanBtn" class="btn ghost">Descargar sin marca</button>
+            <button id="downloadWatermarkedBtn" class="btn success">Descargar con marca</button>
+        </div>
+
+        <div class="progress-area">
+            <div class="progress-text">
+                <span id="statusText">Esperando archivo...</span>
+                <span id="progressValue">0%</span>
+            </div>
+            <div class="progress-bar">
+                <div id="progressFill"></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="preview-card">
+        <div class="preview-header">
+            <div>
+                <h2>Vista previa</h2>
+                <p id="fileInfo">No hay archivo cargado.</p>
+            </div>
+            <span id="typeBadge">Sin archivo</span>
+        </div>
+
+        <div class="canvas-wrapper">
+            <canvas id="canvas"></canvas>
+            <div id="emptyState" class="empty-state">
+                <strong>Sube una imagen o vídeo</strong>
+                <p>La vista previa aparecerá aquí.</p>
+            </div>
+        </div>
+
+        <video id="videoElement" playsinline crossorigin="anonymous"></video>
+    </section>
+
+</main>
 
 <script src="script.js"></script>
 </body>
